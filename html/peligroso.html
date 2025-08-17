@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Zona Peligrosa</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #fdfaf5;
+    }
+
+    .navbar {
+      background-color: #f5ebd9;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #c5b28f;
+    }
+
+    .navbar-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #a07e3d;
+    }
+
+    .navbar-link {
+      background-color: #705229;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 5px;
+      text-decoration: none;
+    }
+
+    .leyenda-container {
+      max-width: 1200px;
+      margin: 30px auto 0;
+      font-size: 14px;
+    }
+
+    .leyenda-container strong {
+      display: block;
+      margin-bottom: 10px;
+      color: #705229;
+    }
+
+    .leyenda-colores {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .leyenda-colores div {
+      padding: 8px 12px;
+      border-radius: 6px;
+      color: #000;
+    }
+
+    .layout-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin: 30px auto;
+      background-color: #f1e8da;
+      padding: 15px;
+      border-radius: 5px;
+      width: fit-content;
+    }
+
+    .layout-row {
+      display: flex;
+    }
+
+    .layout-cell {
+      width: 150px;
+      height: 100px;
+      border: 1px solid #e3d0b5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background-color: #fff;
+      cursor: pointer;
+      flex-direction: column;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .layout-row-label,
+    .layout-col-label {
+      width: 60px;
+      height: 100px;
+      background-color: #f8f3ec;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #e3d0b5;
+    }
+
+    .button-container {
+      display: flex;
+      gap: 10px;
+      margin-top: 30px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .action-button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 6px;
+      background-color: #ba9d45;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .action-button:hover {
+      background-color: #956e37;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-contenido {
+      background-color: #f5ebd9;
+      padding: 25px;
+      border-radius: 10px;
+      max-width: 500px;
+      width: 90%;
+      font-family: Arial, sans-serif;
+      color: #000;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      position: relative;
+    }
+
+    .modal-contenido h2 {
+      color: #a07e3d;
+      margin-top: 0;
+      text-align: center;
+    }
+
+    .modal-contenido button {
+      margin-right: 10px;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .modal-contenido button:hover {
+      opacity: 0.9;
+    }
+
+    .modal-cerrar {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 22px;
+      cursor: pointer;
+      color: #705229;
+    }
+
+    .modal-content input,
+    .modal-content select,
+    .modal-content textarea {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 6px;
+      border: 1px solid #d6b88f;
+      background-color: #fff;
+      font-size: 15px;
+    }
+
+    /* === Buscador de Zonas === */
+    #zona-tools{max-width:1200px;margin:14px auto 0;display:flex;gap:.5rem;align-items:center}
+    #zona-q{flex:1;min-width:280px;padding:10px 12px;border:1px solid #d7cbb5;border-radius:10px;background:#fff}
+    .btn-z{background:#b89542;color:#fff;border:0;padding:9px 14px;border-radius:10px;font-weight:600;cursor:pointer}
+    .btn-ghost{background:#f1eadf;color:#5d4a1b}
+    #zona-results{max-width:1200px;margin:8px auto 0;display:none}
+    #zona-results.show{display:block}
+    #zona-results table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+    #zona-results th,#zona-results td{padding:8px 10px;border-bottom:1px solid #e9dcc6;text-align:left}
+    #zona-results th{background:#efe7d9;color:#5d4a1b}
+    #zona-results td.code{font-weight:600}
+    .btn-mini{background:#6b5b3f;color:#fff;border:0;padding:6px 10px;border-radius:8px;cursor:pointer}
+    /* Resalte cuando se localiza el slot */
+    .zona-hit{outline:3px solid #3b82f6;box-shadow:0 0 0 3px #3b82f6 inset;transition:outline .2s}
+  </style>
+</head>
+<body data-tabla="peligroso">
+
+  <!-- Barra superior -->
+  <nav class="navbar">
+    <div class="navbar-title">Zona Peligrosa</div>
+    <a href="mapeo_patio.html" class="navbar-link">Volver</a>
+  </nav>
+
+  <!-- Leyenda visual -->
+  <div class="leyenda-container">
+    <strong>Leyenda de colores:</strong>
+    <div class="leyenda-colores">
+      <div style="background:#cce5ff;">📅 Salida hoy</div>
+      <div style="background:#ffe5b4;">📅 Salida mañana</div>
+      <div style="background:#f8d7da;">Peligroso</div>
+    </div>
+  </div>
+
+  <!-- === Buscador de la zona === -->
+  <div id="zona-tools">
+    <input id="zona-q" type="text" placeholder="Buscar por código (A01, B07...) o número de contenedor" />
+    <button id="zona-find" class="btn-z">Buscar</button>
+    <button id="zona-clear" class="btn-z btn-ghost">Limpiar</button>
+  </div>
+
+  <div id="zona-results">
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Número</th>
+          <th>Tipo/Zona</th>
+          <th>Llegada</th>
+          <th>Salida</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody><!-- JS llena aquí --></tbody>
+    </table>
+  </div>
+
+  <!-- Malla de layout -->
+  <div class="layout-grid" id="layoutGrid"></div>
+
+  <!-- Botones para paginar y agregar -->
+  <div class="button-container">
+    <button class="action-button" id="prev-page">⏮ Página Anterior</button>
+    <button class="action-button" id="abrir-formulario">Agregar Contenedor</button>
+    <button class="action-button" id="next-page">Siguiente Página ⏭</button>
+  </div>
+
+  <!-- Modal Agregar -->
+  <div class="modal" id="modal-agregar">
+    <div class="modal-contenido">
+      <span class="modal-cerrar" id="close-agregar" onclick="document.getElementById('modal-agregar').style.display='none'">&times;</span>
+      <h2 id="modal-titulo">Agregar Contenedor</h2>
+      <form id="formulario-agregar" class="modal-content">
+        <input type="text" id="numero-contenedor" placeholder="Número de Contenedor" required />
+        <input type="text" id="tamano-contenedor" placeholder="Tamaño (20 o 40)" required />
+        <input type="text" id="peso" placeholder="Peso" required />
+        <textarea id="descripcion-mercancia" placeholder="Descripción" required></textarea>
+
+        <label for="fecha-llegada">Fecha de Llegada</label>
+        <input type="date" id="fecha-llegada" readonly required />
+
+        <label for="fecha-salida">Fecha de Salida</label>
+        <input type="date" id="fecha-salida" required />
+
+        <label for="grupo">Seleccionar tabla (grupo):</label>
+        <select id="grupo" required>
+          <option value="1">Tabla 1 (A, B, C...)</option>
+          <option value="2">Tabla 2 (A2, B2, C2...)</option>
+          <option value="3">Tabla 3 (A3, B3, C3...)</option>
+        </select>
+
+        <div style="text-align: center; margin-top: 10px;">
+          <button type="button" id="guardar-contenedor" class="guardar-btn" style="background-color: #ba9d45; color: white;">💾 Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Información -->
+  <div class="modal" id="modal-info"></div>
+
+  <!-- Script principal -->
+  <script src="../js/script.js"></script>
+  <!-- Buscador de zonas -->
+  <script src="../js/zonas-buscador.js"></script>
+  <br><br>
+</body>
+</html>
